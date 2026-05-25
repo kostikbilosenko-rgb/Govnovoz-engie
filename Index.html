@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Govnovoz Engine | Создавай миры</title>
+    <style>
+        /* Встроенные стили (работают всегда и везде) */
+        :root {
+            --bg-color: #020617;
+            --card-bg: rgba(15, 23, 42, 0.8);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --cyan: #06b6d4;
+            --purple: #a855f7;
+            --blue: #3b82f6;
+            --pink: #ec4899;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* Навигация */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.5rem; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--purple), var(--cyan));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: bold;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+        }
+        .logo-text span { color: var(--cyan); }
+        
+        .nav-links { display: flex; gap: 20px; }
+        @media (max-width: 768px) { .nav-links { display: none; } } /* Скрываем меню на телефоне */
+
+        .btn-download {
+            background: white; color: #000;
+            padding: 8px 20px; border-radius: 50px;
+            font-weight: bold; transition: 0.3s;
+        }
+        .btn-download:hover { transform: scale(1.05); }
+
+        /* Главный экран */
+        header {
+            padding: 150px 20px 80px;
+            text-align: center;
+            background: radial-gradient(circle at 80% 20%, rgba(168,85,247,0.15), transparent 40%),
+                        radial-gradient(circle at 20% 80%, rgba(6,182,212,0.15), transparent 40%);
+        }
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            padding: 5px 15px; border-radius: 50px;
+            font-size: 0.9rem; margin-bottom: 20px;
+        }
+        h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+        .text-gradient {
+            background: linear-gradient(to right, var(--cyan), var(--purple), var(--pink));
+            -webkit-background-clip: text; color: transparent;
+        }
+        .subtitle { color: var(--text-muted); font-size: 1.2rem; max-width: 600px; margin: 0 auto 40px; }
+        
+        .hero-buttons { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .btn-primary, .btn-secondary {
+            padding: 15px 30px; border-radius: 12px; font-weight: bold; cursor: pointer; border: none; font-size: 1rem;
+        }
+        .btn-primary { background: linear-gradient(to right, var(--purple), var(--cyan)); color: white; box-shadow: 0 0 20px rgba(168,85,247,0.4); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border-color); }
+
+        /* Секции */
+        section { padding: 80px 20px; max-width: 1200px; margin: 0 auto; }
+        h2 { text-align: center; font-size: 2.5rem; margin-bottom: 50px; }
+
+        /* Карточки */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px; padding: 30px;
+            transition: 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); border-color: var(--cyan); }
+        
+        /* Тарифы */
+        .price { font-size: 2.5rem; font-weight: 900; margin: 15px 0; }
+        .features-list { list-style: none; margin-bottom: 25px; color: var(--text-muted); font-size: 0.95rem; }
+        .features-list li { margin-bottom: 10px; display: flex; gap: 10px; }
+        
+        .btn-plan {
+            width: 100%; padding: 15px; border-radius: 12px; font-weight: bold; border: none; cursor: pointer;
+        }
+        .btn-plan.free { background: #1e293b; color: white; }
+        .btn-plan.pro { background: rgba(59, 130, 246, 0.2); color: var(--blue); border: 1px solid var(--blue); }
+        .btn-plan.ultra { background: var(--cyan); color: #000; }
+        .btn-plan.mega { background: linear-gradient(to right, var(--purple), var(--pink)); color: white; }
+
+        .mega-card { border-color: var(--purple); box-shadow: 0 0 20px rgba(168,85,247,0.2); }
+        .ultra-card { border-color: var(--cyan); box-shadow: 0 0 15px rgba(6,182,212,0.2); }
+
+        /* Секция генератора UI */
+        .ui-generator {
+            background: rgba(15, 23, 42, 0.5); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);
+        }
+        .ui-container { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+        .ui-text { flex: 1; min-width: 300px; }
+        .ui-code {
+            flex: 1; min-width: 300px; background: #0b0f19; border: 1px solid var(--border-color);
+            border-radius: 15px; padding: 20px; font-family: monospace; color: var(--cyan);
+            height: 250px; overflow-y: auto; font-size: 0.85rem;
+        }
+
+        footer { text-align: center; padding: 40px 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">G</div>
+            <div class="logo-text">Govnovoz<span>Engine</span></div>
+        </div>
+        <div class="nav-links">
+            <a href="#ui">Свой UI</a>
+            <a href="#plans">Тарифы</a>
+        </div>
+        <a href="#plans" class="btn-download">Скачать</a>
+    </nav>
+
+    <header>
+        <div class="version-badge">🟢 Версия 1.0.4-Beta доступна</div>
+        <h1>Движок, который <br><span class="text-gradient">меняет правила игры</span></h1>
+        <p class="subtitle">Работает плавно на любом ПК. Создавай миры без ограничений с мощной оптимизацией и графикой нового поколения.</p>
+        <div class="hero-buttons">
+            <button class="btn-primary" onclick="location.href='#plans'">Начать проект</button>
+            <button class="btn-secondary" onclick="location.href='#ui'">Узнать больше</button>
+        </div>
+    </header>
+
+    <section id="ui" class="ui-generator">
+        <div class="ui-container" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+            <div class="ui-text">
+                <h2 style="text-align: left; margin-bottom: 20px;">Собери свой <span style="color: var(--cyan);">уникальный UI</span></h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Настрой окна редактора под себя. После настройки движок сгенерирует файл конфигурации, которым можно поделиться на любом сайте!</p>
+                <button class="btn-primary" onclick="downloadConfig()" style="background: var(--cyan); color: black;">📥 Скачать тестовый конфиг</button>
+            </div>
+            <div class="ui-code">
+                <p style="opacity: 0.5;">// Предпросмотр генерации...</p><br>
+                <p>[System Info]</p>
+                <p>EngineVersion=1.0.4-Beta</p>
+                <p>ConfigFormat=GE-LAYOUT-V1</p><br>
+                <p>[Editor_Theme]</p>
+                <p>BackgroundColor=#0b0f19</p>
+                <p>AccentColor=#06b6d4</p><br>
+                <p style="color: #4ade80;">=============================</p>
+                <p style="color: #4ade80;">EOF: VALIDATED SUCCESSFULLY</p>
+                <p style="color: #4ade80;">=============================</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="plans">
+        <h2>Выбери свой план</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Free</h3>
+                <div class="price">$0</div>
+                <ul class="features-list">
+                    <li>✓ Редактор для слабых ПК</li>
+                    <li>✓ Свой интерфейс (UI)</li>
+                    <li style="color: #ef4444;">❌ Водяной знак</li>
+                </ul>
+                <button class="btn-plan free">Взять Free</button>
+            </div>
+            
+            <div class="card">
+                <h3 style="color: var(--blue);">Pro</h3>
+                <div class="price">$1</div>
+                <ul class="features-list">
+                    <li>✓ Редактор для средних ПК</li>
+                    <li style="color: #4ade80;">⚡ Без водяного знака</li>
+                    <li>✓ Базовая физика</li>
+                </ul>
+                <button class="btn-plan pro">Выбрать Pro</button>
+            </div>
+
+            <div class="card ultra-card">
+                <div style="font-size: 0.7rem; background: var(--cyan); color: #000; padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: 10px; font-weight: bold;">РЕКОМЕНДУЕМ</div>
+                <h3 style="color: var(--cyan);">Ultra</h3>
+                <div class="price">$2</div>
+                <ul class="features-list">
+                    <li style="color: var(--cyan); font-weight: bold;">🔥 Освещение LUMEN</li>
+                    <li>✓ Поддержка топовых видеокарт</li>
+                    <li>✓ Все 3 редактора</li>
+                </ul>
+                <button class="btn-plan ultra">Выбрать Ultra</button>
+            </div>
+
+            <div class="card mega-card">
+                <h3 style="color: var(--purple);">МЕГА</h3>
+                <div class="price">$3</div>
+                <ul class="features-list">
+                    <li style="color: white; font-weight: bold;">🚀 Ультра-много всего!</li>
+                    <li>✓ VR и Нейросети</li>
+                    <li>✓ Командная разработка</li>
+                    <li>✓ Публикация в 1 клик</li>
+                </ul>
+                <button class="btn-plan mega">Взять МЕГА</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Govnovoz Engine. Все права защищены.</p>
+    </footer>
+
+    <script>
+        function downloadConfig() {
+            const configText = `[GOVNOVOZ ENGINE - CUSTOM CONFIG]
+EngineVersion=1.0.4-Beta
+PlanType=Free_Tier_Custom
+BackgroundColor=#0b0f19
+AccentColor=#06b6d4
+LumenLighting=false
+DefaultGraphicsMode=Low_PC_Optimization`;
+            
+            const blob = new Blob([configText], { type: "text/plain;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "govnovoz_custom_editor_config.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
